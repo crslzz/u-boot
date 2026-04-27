@@ -9,6 +9,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <fdtdec.h>
+#include <fdt_support.h>
 #include <init.h>
 #include <log.h>
 #include <usb.h>
@@ -17,6 +18,14 @@
 
 #include <linux/kernel.h>
 #include <linux/sizes.h>
+
+#if defined(CONFIG_ARM64) && IS_ENABLED(CONFIG_OF_HAS_PRIOR_STAGE)
+/* Assigned in lowlevel_init.S
+ * Push the variable into the .data section so that it
+ * does not get cleared later.
+ */
+unsigned long __section(".data") fw_dtb_pointer;
+#endif
 
 /* GUIDs for capsule updatable firmware images */
 #define QEMU_ARM_UBOOT_IMAGE_GUID \
@@ -146,7 +155,17 @@ int dram_init_banksize(void)
 
 int board_fdt_blob_setup(void **fdtp)
 {
-	/* QEMU loads a generated DTB for us at the start of RAM. */
+#if defined(CONFIG_ARM64) && IS_ENABLED(CONFIG_OF_HAS_PRIOR_STAGE)
+	/* Check if the prior stage provided a valid FDT via x0 */
+	if (fw_dtb_pointer && fdt_magic(fw_dtb_pointer) == FDT_MAGIC) {
+		log_info("Using FDT from prior stage found at 0x%lx\n",
+			 fw_dtb_pointer);
+		*fdtp = (void *)fw_dtb_pointer;
+		return 0;
+	}
+#endif
+
+        /* QEMU loads a generated DTB for us at the start of RAM */
 	*fdtp = (void *)CFG_SYS_SDRAM_BASE;
 
 	return 0;
