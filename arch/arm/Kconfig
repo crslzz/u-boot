@@ -93,7 +93,7 @@ config SPL_USE_SEPARATE_FAULT_HANDLERS
 
 config LINUX_KERNEL_IMAGE_HEADER
 	depends on ARM64
-	bool
+	bool "Build U-Boot binary as a Linux kernel image"
 	help
 	  Place a Linux kernel image header at the start of the U-Boot binary.
 	  The format of the header is described in the Linux kernel source at
@@ -103,7 +103,7 @@ config LINUX_KERNEL_IMAGE_HEADER
 
 config LNX_KRNL_IMG_TEXT_OFFSET_BASE
 	depends on LINUX_KERNEL_IMAGE_HEADER
-	hex
+	hex "Linux kernel image header's text offset base"
 	help
 	  The value subtracted from CONFIG_TEXT_BASE to calculate the
 	  TEXT_OFFSET value written to the Linux kernel image header.
